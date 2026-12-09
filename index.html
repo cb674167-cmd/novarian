@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Novarian">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Novarian</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151d31;--panel2:#1c2740;--text:#eef2ff;--muted:#a7b2cc;--accent:#8b7cff;--line:#2b3854;--good:#65d6a6;--bad:#ffb36b}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at top,#1b2550 0,#0b1020 42%);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+.app{max-width:760px;margin:auto;padding:calc(18px + env(safe-area-inset-top)) 15px calc(24px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.logo{width:46px;height:46px;border-radius:15px;background:linear-gradient(135deg,#9a8cff,#4e63d9);display:grid;place-items:center;font-size:24px;font-weight:800;box-shadow:0 8px 24px #6d5df455}
+h1{font-size:24px;margin:0;letter-spacing:.3px} .sub{font-size:13px;color:var(--muted);margin-top:3px}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;background:#111a2d;padding:6px;border:1px solid var(--line);border-radius:15px;margin-bottom:15px}
+nav button{border:0;background:transparent;color:var(--muted);padding:11px 5px;border-radius:10px;font-weight:650}
+nav button.active{background:var(--panel2);color:white}
+.panel{background:linear-gradient(180deg,#18223a,#131b2e);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:13px;box-shadow:0 12px 30px #0002}
+h2{font-size:18px;margin:0 0 6px} p.help{font-size:13px;color:var(--muted);line-height:1.45;margin:0 0 13px}
+textarea,input,select{width:100%;background:#0b1325;border:1px solid #344361;color:var(--text);border-radius:12px;padding:13px;font:inherit;outline:none}
+textarea:focus,input:focus{border-color:var(--accent);box-shadow:0 0 0 3px #8b7cff22}
+textarea{resize:vertical;min-height:105px;line-height:1.5}
+button{font:inherit;cursor:pointer}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:11px 14px;border-radius:11px;font-weight:650}
+.btn.primary{background:linear-gradient(135deg,#8b7cff,#596fe5);border:0;color:white}
+.btn.small{padding:8px 11px;font-size:13px}
+.output{background:#0a1324;border:1px solid var(--line);border-radius:12px;padding:14px;min-height:55px;line-height:1.6;overflow-wrap:anywhere}
+.output.big{font-size:20px;color:#c9c2ff}
+.muted{color:var(--muted);font-size:13px}
+.row{display:flex;gap:9px;align-items:center}.row>*{min-width:0}.row input{flex:1}
+.wordlist{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px}
+.word{background:#0d1629;border:1px solid var(--line);padding:9px 10px;border-radius:10px;font-size:13px;display:flex;justify-content:space-between;gap:8px}
+.word b{color:#c9c2ff}.hidden{display:none!important}
+pre{white-space:pre-wrap;word-break:break-word}
+footer{text-align:center;color:#71809e;font-size:12px;padding:8px}
+.note{border-left:3px solid var(--accent);padding:9px 11px;background:#171f36;border-radius:0 10px 10px 0;color:var(--muted);font-size:13px;line-height:1.5;margin-top:12px}
+.status{font-size:13px;color:var(--good);min-height:18px;margin-top:8px}
+@media(min-width:600px){.app{padding-top:28px}.wordlist{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="logo">N</div><div><h1>Novarian</h1><div class="sub">Your language. Your code. Your phone.</div></div></header>
+<nav>
+<button class="active" data-tab="translate">Translate</button>
+<button data-tab="code">Code</button>
+<button data-tab="dictionary">Dictionary</button>
+</nav>
+
+<section id="translate" class="tab">
+<div class="panel">
+<h2>Language translator</h2><p class="help">Translate English into Novarian, or switch directions. Unknown words stay in brackets so you can add them.</p>
+<select id="direction"><option value="en-nv">English → Novarian</option><option value="nv-en">Novarian → English</option></select>
+<textarea id="source" placeholder="Type a word or sentence..."></textarea>
+<div class="actions"><button class="btn primary" id="translateBtn">Translate</button><button class="btn" id="swapBtn">Swap direction</button><button class="btn" id="clearTranslate">Clear</button></div>
+<h2 style="margin-top:18px">Translation</h2><div id="translation" class="output big" aria-live="polite">Your translation will appear here.</div>
+<div class="actions"><button class="btn small" id="copyTranslation">Copy result</button><button class="btn small" id="addUnknown">Add an unknown word</button></div>
+<div id="translateStatus" class="status"></div>
+</div>
+<div class="panel"><h2>Try a phrase</h2><div class="actions">
+<button class="btn small example" data-text="Hello friend">Hello friend</button>
+<button class="btn small example" data-text="I love you">I love you</button>
+<button class="btn small example" data-text="Good morning">Good morning</button>
+<button class="btn small example" data-text="You are my friend">You are my friend</button>
+</div></div>
+</section>
+
+<section id="code" class="tab hidden">
+<div class="panel">
+<h2>Novarian code editor</h2><p class="help">Write simple Novarian programs and tap Run. This first version understands <b>say</b>, <b>let</b>, <b>translate</b>, and <b>show</b>.</p>
+<textarea id="codeInput" spellcheck="false" autocapitalize="off" style="min-height:220px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px">say "Welcome to Novarian!"
+let feeling = "love"
+translate "I love you"
+say feeling</textarea>
+<div class="actions"><button class="btn primary" id="runCode">▶ Run</button><button class="btn" id="exampleCode">Load example</button><button class="btn" id="clearConsole">Clear output</button></div>
+<h2 style="margin-top:18px">Console</h2><div id="console" class="output" style="font-family:ui-monospace,monospace;font-size:14px;min-height:100px">Ready.</div>
+<div class="note"><b>Novarian commands</b><br>say "text" — print text<br>let name = "value" — save a variable<br>translate "English words" — print a translation<br>show name — print a variable</div>
+</div>
+</section>
+
+<section id="dictionary" class="tab hidden">
+<div class="panel">
+<h2>Add a word</h2><p class="help">Your custom words are saved on this iPhone in this browser.</p>
+<div class="row"><input id="englishWord" placeholder="English word or phrase"><span>→</span><input id="novarianWord" placeholder="Novarian word"></div>
+<div class="actions"><button class="btn primary" id="saveWord">Save word</button><button class="btn" id="exportWords">Export dictionary</button><button class="btn" id="importButton">Import</button><input id="importFile" type="file" accept="application/json,.json" class="hidden"></div>
+<div id="dictionaryStatus" class="status"></div>
+</div>
+<div class="panel">
+<div class="row" style="justify-content:space-between"><div><h2>Dictionary</h2><div id="wordCount" class="muted"></div></div><input id="searchWords" placeholder="Search" style="max-width:145px"></div>
+<div id="wordList" class="wordlist"></div>
+</div>
+</section>
+<footer>Novarian v1.0 · Works offline after this page is saved on your device</footer>
+</div>
+<script>
+const starter = {
+"hello":"veyra","hi":"veyra","goodbye":"solven","bye":"solven","friend":"mivra","friendship":"mivora",
+"yes":"aven","no":"nox","love":"amora","like":"liora","hate":"noxira","crush":"amoria","beautiful":"velora","cute":"milora",
+"kiss":"kessara","hug":"huvira","heart":"amorin","boyfriend":"taviron","girlfriend":"maviron",
+"i love you":"ena amora tava","i like you":"ena liora tava","miss you":"en tava","you are my friend":"tava es mivra",
+"thank you":"veyron","thanks":"veyron","please":"sarela","sorry":"morena","help":"savik","secret":"nyxar",
+"i":"ena","me":"ena","my":"eni","you":"tava","your":"tavi","we":"enara","they":"tavara","he":"varo","she":"vara","it":"ira",
+"am":"es","is":"es","are":"es","the":"el","a":"un","an":"un","and":"ka","or":"vo","but":"nor","not":"nexa",
+"what":"ketha","where":"vetha","why":"zetha","when":"detha","who":"metha","how":"setha",
+"good":"avon","bad":"navor","happy":"avira","sad":"morva","angry":"drakor","scared":"velnix","excited":"zavira",
+"big":"gravan","small":"minra","fast":"zaren","slow":"moren","beautifully":"velori",
+"water":"luma","fire":"drava","earth":"terran","air":"aerra","sky":"aerra","sun":"solara","moon":"lunara","star":"astrin",
+"world":"voria","tree":"silva","flower":"florin","forest":"silvara","mountain":"gravor","river":"lumara","ocean":"marova",
+"house":"kavor","home":"kavor","school":"damera","book":"kethra","computer":"zentry","phone":"telra","game":"zarka",
+"car":"veltor","truck":"dravok","road":"kestran","music":"sonara","song":"sonet","time":"kronar","day":"solven",
+"night":"nyvara","morning":"avara","evening":"vespera","today":"davan","tomorrow":"moran","yesterday":"yavon",
+"family":"domara","mother":"mava","father":"tavax","brother":"bravor","sister":"sivra","baby":"minavi",
+"dog":"torin","cat":"felra","horse":"kavaro","bird":"avik","fish":"lurin","food":"morka","bread":"moranek",
+"eat":"navor","drink":"lumar","sleep":"somra","run":"kavren","walk":"maren","see":"vel","know":"saven","make":"doran",
+"create":"novar","learn":"kelan","speak":"vokan","write":"kethen","read":"kethar","play":"zarek","work":"davor",
+"one":"una","two":"dova","three":"tera","four":"kvara","five":"penta","six":"sesta","seven":"seva","eight":"okta","nine":"nava","ten":"deka",
+"red":"rava","blue":"azura","green":"verda","black":"nokta","white":"alba","purple":"purra","gold":"auren",
+"new":"novan","old":"veter","strong":"dravan","weak":"minel","beautiful":"velora","cool":"zavon","awesome":"avonar"
+};
+let dictionary = {...starter};
+const storageKey = "novarian_dictionary_v1";
+try { const saved=JSON.parse(localStorage.getItem(storageKey)||"{}"); if(saved && typeof saved==="object") dictionary={...dictionary,...saved}; } catch(e){}
+const $=id=>document.getElementById(id);
+function persist(){try{localStorage.setItem(storageKey,JSON.stringify(dictionary));}catch(e){$("dictionaryStatus").textContent="Could not save: browser storage may be full.";}}
+function normalize(s){return s.toLowerCase().trim();}
+function translateText(text,reverse=false){
+ const map={}; for(const [en,nv] of Object.entries(dictionary)){map[reverse?nv.toLowerCase():en.toLowerCase()]=reverse?en:nv;}
+ const keys=Object.keys(map).sort((a,b)=>b.length-a.length);
+ // Match longest phrases first, preserving punctuation and spaces.
+ let out="", i=0;
+ while(i<text.length){
+   if(/\s/.test(text[i])){out+=text[i++];continue;}
+   let found=null;
+   for(const k of keys){
+     const part=text.slice(i,i+k.length);
+     const before=i===0 || !/[A-Za-z0-9']/i.test(text[i-1]);
+     const after=i+k.length>=text.length || !/[A-Za-z0-9']/i.test(text[i+k.length]);
+     if(before && after && part.toLowerCase()===k){found=k;break;}
+   }
+   if(found){const original=text.slice(i,i+found.length);let value=map[found];if(original[0]===original[0].toUpperCase())value=value.charAt(0).toUpperCase()+value.slice(1);out+=value;i+=found.length;}
+   else {out+=text[i++];}
+ }
+ return out;
+}
+function doTranslate(){const dir=$("direction").value;const text=$("source").value; $("translation").textContent=text?translateText(text,dir==="nv-en"):"Type something first."; $("translateStatus").textContent="";}
+$("translateBtn").addEventListener("click",doTranslate);
+$("source").addEventListener("input",()=>{if($("source").value)doTranslate();});
+$("swapBtn").addEventListener("click",()=>{$("direction").value=$("direction").value==="en-nv"?"nv-en":"en-nv";const old=$("translation").textContent;$("source").value=old==="Your translation will appear here."?"":old;doTranslate();});
+$("clearTranslate").addEventListener("click",()=>{$("source").value="";$("translation").textContent="Your translation will appear here.";});
+$("copyTranslation").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("translation").textContent);$("translateStatus").textContent="Copied!";}catch(e){$("translateStatus").textContent="Select and copy the result manually."; }});
+$("addUnknown").addEventListener("click",()=>{const word=$("source").value.trim().split(/\s+/).find(w=>!dictionary[w.toLowerCase()]);if(!word){$("translateStatus").textContent="No obvious unknown word found. Add one in Dictionary.";return;}showTab("dictionary");$("englishWord").value=word.replace(/[.,!?;:]/g,"");$("englishWord").focus();});
+document.querySelectorAll(".example").forEach(b=>b.addEventListener("click",()=>{$("direction").value="en-nv";$("source").value=b.dataset.text;doTranslate();}));
+function showTab(tab){document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("hidden",x.id!==tab));document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.tab===tab));}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
+function renderWords(){const q=normalize($("searchWords").value);const entries=Object.entries(dictionary).filter(([a,b])=>(a+" "+b).toLowerCase().includes(q)).sort((a,b)=>a[0].localeCompare(b[0]));$("wordCount").textContent=Object.keys(dictionary).length+" words and phrases";$("wordList").innerHTML="";entries.forEach(([a,b])=>{const d=document.createElement("div");d.className="word";const left=document.createElement("span");left.textContent=a;const right=document.createElement("b");right.textContent=b;d.append(left,right);$("wordList").append(d);});}
+$("searchWords").addEventListener("input",renderWords);
+$("saveWord").addEventListener("click",()=>{const en=normalize($("englishWord").value),nv=normalize($("novarianWord").value);if(!en||!nv){$("dictionaryStatus").textContent="Enter both the English and Novarian words.";return;}dictionary[en]=nv;persist();renderWords();$("dictionaryStatus").textContent="Saved: "+en+" = "+nv;$("englishWord").value="";$("novarianWord").value="";});
+$("exportWords").addEventListener("click",()=>{const blob=new Blob([JSON.stringify(dictionary,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="novarian-dictionary.json";a.click();URL.revokeObjectURL(url);$("dictionaryStatus").textContent="Dictionary export started.";});
+$("importButton").addEventListener("click",()=>$("importFile").click());
+$("importFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const obj=JSON.parse(await f.text());if(!obj||typeof obj!=="object"||Array.isArray(obj))throw Error();for(const [a,b] of Object.entries(obj)){if(typeof b==="string")dictionary[normalize(a)]=normalize(b);}persist();renderWords();$("dictionaryStatus").textContent="Dictionary imported.";}catch(err){$("dictionaryStatus").textContent="That file is not a valid Novarian dictionary.";}e.target.value="";});
+function runProgram(src){
+ const vars={},out=[];const lines=src.split(/\r?\n/);
+ for(let n=0;n<lines.length;n++){
+  const line=lines[n].trim();if(!line||line.startsWith("#"))continue;
+  let m;
+  if((m=line.match(/^say\s+["'](.*)["']$/)))out.push(m[1]);
+  else if((m=line.match(/^say\s+([A-Za-z_]\w*)$/)))out.push(vars[m[1]]??("[unknown variable: "+m[1]+"]"));
+  else if((m=line.match(/^let\s+([A-Za-z_]\w*)\s*=\s*["'](.*)["']$/)))vars[m[1]]=m[2];
+  else if((m=line.match(/^translate\s+["'](.*)["']$/)))out.push(translateText(m[1],false));
+  else if((m=line.match(/^show\s+([A-Za-z_]\w*)$/)))out.push(vars[m[1]]??("[unknown variable: "+m[1]+"]"));
+  else out.push("Line "+(n+1)+": I don't understand: "+line);
+ }
+ return out.join("\n")||"(Program finished with no output.)";
+}
+$("runCode").addEventListener("click",()=>{$("console").textContent=runProgram($("codeInput").value);});
+$("exampleCode").addEventListener("click",()=>{$("codeInput").value='say "Welcome to Novarian!"\nlet feeling = "amora"\nsay feeling\ntranslate "I love you"\ntranslate "Hello friend"';});
+$("clearConsole").addEventListener("click",()=>{$("console").textContent="";});
+renderWords();
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+}
+</script>
+</body>
+</html>
